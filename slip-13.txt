@@ -1,0 +1,61 @@
+==================================================
+SLIP 13 - BIG DATA
+==================================================
+
+1. Write Hadoop shell commands to do the following:
+a. List the files in the root directory.
+hdfs dfs -ls /
+
+b. Create a new directory called "test".
+hdfs dfs -mkdir /test
+
+c. Change into the "test" directory.
+# Use /test directly in HDFS commands
+
+d. Create a subdirectory called "subtest".
+hdfs dfs -mkdir /test/subtest
+
+
+2. Consider the Movie Data set. Write a Map Reduce program to find average rating per user.
+from mrjob.job import MRJob
+
+class MRAverageRating(MRJob):
+    def mapper(self, _, line):
+        userId, movieId, rating, timestamp = line.split('\t')
+        yield userId, float(rating)
+
+    def reducer(self, userId, ratings):
+        ratings = list(ratings)
+        avg = sum(ratings) / len(ratings)
+        yield userId, avg
+
+if __name__ == '__main__':
+    MRAverageRating.run()
+
+
+3. Solve the following using Pig:
+Consider the employee.csv file in the format (eno, ename, salary, dept, age). Write PIG script for the following:
+
+a. Load the file "employee.csv".
+emp = LOAD 'employee.csv' USING PigStorage(',')
+AS (eno:int, ename:chararray, salary:float, dept:chararray, age:int);
+DUMP emp;
+
+b. Display employee having maximum age.
+max_age = FOREACH (GROUP emp ALL)
+GENERATE MAX(emp.age) AS age;
+DUMP max_age;
+
+c. Dump department wise sum of salary.
+grouped_dept = GROUP emp BY dept;
+result = FOREACH grouped_dept
+GENERATE group AS Department, SUM(emp.salary) AS Total_Salary;
+DUMP result;
+
+d. Dump all employees according to descending order of employee name.
+sorted = ORDER emp BY ename DESC;
+DUMP sorted;
+
+e. Display employees of Sales department.
+sales = FILTER emp BY dept == 'Sales';
+DUMP sales;
